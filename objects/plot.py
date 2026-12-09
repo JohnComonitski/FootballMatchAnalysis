@@ -5,6 +5,7 @@ import FootballMatchAnalysis.metrica.Metrica_IO as mio
 import FootballMatchAnalysis.metrica.Metrica_Viz as mviz
 from FootballMatchAnalysis.analysis.xt import *
 from FootballMatchAnalysis.analysis.xg import *
+from FootballMatchAnalysis.analysis.sequence import *
 import numpy as np
 import math
 
@@ -131,17 +132,74 @@ class Plot:
 
         return cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
     
-    def draw_event(self, event, c='r', alpha = 0.5,):
+    def draw_event(self, event, c1='r', c2='b', alpha = 0.5,):
         figax = (self.fig, self.ax)
 
         indicator = "Marker"
-        if( event["Type"] in [ "PASS", "SHOT" ] ):
+        if( event["Type"] in [ "PASS" ]):
             indicator = "Arrow"
 
-        if( event["Type"] == "BALL LOST" and event["Subtype"] == "INTERCEPTION" ):
-            indicator = [ "Arrow", "X" ]
+        if( event["Type"] in [ "SHOT" ]):
+            indicator = "Arrow"
+            c1 = "#000000"
 
-        fig,ax = mviz.plot_event(frame=event, figax=figax, indicators=indicator, annotate=False, alpha = alpha, field_dimen = self.field_dimen, color = c )
+        if( event["Type"] == "BALL LOST" and event["Subtype"] == "INTERCEPTION" ):
+            indicator = [ "Arrow", "0" ]
+
+        if( event["Subtype"] == "CLEARANCE" ):
+            indicator = [ "Arrow"]
+
+        fig,ax = mviz.plot_event(frame=event, figax=figax, indicators=indicator, annotate=False, alpha = alpha, field_dimen = self.field_dimen, color = c1, color2 = c2 )
         self.fig = fig
         self.ax = ax
         return self.fig
+
+    def draw_sequence(self, match, sequence, c_on_ball="#FF0000", c_off_ball="#0000FF"):
+        events = match.events
+        sequence_events = events_in_sequence(match, sequence)
+        print(sequence_events)
+
+        on_ball_team = sequence["Team"]
+        
+        #Plot Events
+        for i, event in sequence_events.iterrows():
+            prev_event = None
+            if i > sequence_events.index[0]:
+                prev_event = events.iloc[i-1]
+
+            start = (event["Start X"], event["Start Y"])
+            end = (event["End X"], event["End Y"])
+
+            if event["Team"] == on_ball_team:
+                c1 = c_on_ball
+                c2 = c_off_ball
+            else:
+                c1 = c_off_ball
+                c2 = c_on_ball
+
+            draw_dribble = True
+            dribble_c = "#000000"
+            if event["Type"] in [ "PASS", "BALL LOST", "SHOT" ]:
+                if prev_event is not None:
+                    if prev_event["Type"] in [ "PASS", "SHOT", "RECOVERY"]: 
+                        draw_dribble = True
+                        dribble_c = c1
+                    elif prev_event["Subtype"] in ["INTERCEPTION"]:
+                        draw_dribble = True
+                        dribble_c = c1
+
+            self.draw_event(event, c1, c2, alpha=1)
+
+            if draw_dribble and prev_event is not None:
+                dribbled_start = (prev_event["End X"], prev_event["End Y"])
+                if str(prev_event["End X"]) == "nan":
+                    dribbled_start = (prev_event["Start X"], prev_event["Start Y"])
+                
+                dribbled_end = start
+                path = pass_points(dribbled_start, dribbled_end, .5)
+                self.draw_path(path, dribble_c, .75)
+
+        # Plot Start
+        event = sequence_events.iloc[0]
+        start = (event["Start X"], event["Start Y"])
+        self.draw_point(start[0], start[1], "#000000",s=120)

@@ -1,7 +1,6 @@
 import FootballMatchAnalysis.metrica.Metrica_IO as mio
 import FootballMatchAnalysis.metrica.Metrica_Viz as mviz
 import FootballMatchAnalysis.metrica.Metrica_PitchControl as mpc
-from FootballMatchAnalysis.objects.plot import Plot
 from FootballMatchAnalysis.analysis.utils import *
 import matplotlib.pyplot as plt
 import numpy as np
@@ -50,6 +49,25 @@ def previous_pass(match, event):
                 if prev_event["To"] == event["From"]:
                     return prev_event
             else:
+                return None
+        else:
+            return None
+
+# For a given shot, returns the assits
+def find_assist(match, event):
+    if event["Type"] != "SHOT":
+        return None
+
+    idx = match.get_event_index(event)
+    while True:
+        idx -= 1
+        if 0 <= idx < len(match.events):
+            prev_event = match.events.iloc[idx]
+
+            if prev_event["Type"] == "PASS":
+                if prev_event["To"] == event["From"]:
+                    return prev_event
+            elif event["Type"] in [ "SHOT", "BALL LOST", "BALL OUT" "CARD" "SET PIECE", "FAULT RECEIVED" ]:
                 return None
         else:
             return None
@@ -216,6 +234,21 @@ def pass_distance(event):
     end = (event["End X"], event["End Y"])
     return distance(start, end)
 
+def pass_direction(event, is_attacking_right):
+    dx = event["End X"] - event["Start X"]
+    dy = event["End Y"] - event["Start Y"]
+
+    if not is_attacking_right:
+        dx = -dx
+
+    if abs(dx) <= 3:
+        return "Lateral"
+
+    if abs(dx) <= 6 and abs(dy) > abs(dx):
+        return "Lateral"
+
+    return "Forward" if dx > 0 else "Back"
+
 def shot_from_key_pass(match, event):
     if not is_key_pass(match, event):
         return None
@@ -326,3 +359,11 @@ def related_event(match, event):
             prev_event = match.events.iloc[index - 1]
             if prev_event["Type"] == "CHALLENGE" and prev_event["Subtype"] == "GROUND-FAULT-LOST":
                 return prev_event
+
+def get_shot_distance(shot):
+    start = (shot["Start X"], shot["Start Y"])
+    end = (53, 0)
+    if shot["Start X"] <= 0:
+        end = (-53, 0)
+
+    return distance(start, end)

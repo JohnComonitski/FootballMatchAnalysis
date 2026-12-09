@@ -151,7 +151,7 @@ def possession_to_event(match, possession, player=None):
         "Start Time [s]": start_time,
         "End Frame": end,
         "End Time [s]": end_time,
-        "From": f"Player{possession['Player']}",
+        "From": f"{possession['Player']}",
         "To": None,
         "Start X": start_x,
         "Start Y": start_y,
@@ -253,13 +253,14 @@ def how_possession_starts(match, possession):
     starting_event_types = ["PASS", "RECOVERY", "SET PIECE"]
 
     start_frame = possession["StartFrame"]
+    period = possession["Period"]
 
     events = match.events
-    possible_events = events[(events["Start Frame"] == start_frame) | (events["End Frame"] == start_frame)]
+    possible_events = events[(((events["Start Frame"] == start_frame) | (events["End Frame"] == start_frame)) & (period == events["Period"]))]
     possible_events = possible_events[((possible_events["From"] == possession["Player"]) | (possible_events["To"] == possession["Player"]))]
 
     if(len(possible_events) == 0):
-        possible_events = events[(events["Start Frame"] == start_frame) | (events["End Frame"] == start_frame)]
+        possible_events = events[(((events["Start Frame"] == start_frame) | (events["End Frame"] == start_frame)) & (period == events["Period"]))]
         
     if(len(possible_events) == 0):
         return None
@@ -283,9 +284,10 @@ def how_possession_ends(match, possession):
     ending_event_types = ["PASS", "BALL LOST", "BALL OUT", "SHOT", "FAULT RECEIVED"] 
 
     end_frame = possession["EndFrame"]
+    period = possession["Period"]
 
     events = match.events
-    possible_events = events[(events["Start Frame"] == end_frame)]
+    possible_events = events[((events["Start Frame"] == end_frame) & (period == events["Period"]))]
     possible_events = possible_events[((possible_events["From"] == possession["Player"]) | (possible_events["To"] == possession["Player"]))]
 
     if(len(possible_events) == 0):
@@ -316,7 +318,10 @@ def possession_starting_location(match, possession):
         return None
 
     if event["Type"] in ["PASS"]:
-        return ( event["End X"], event["End Y"] )
+        if possession["Player"] == event["From"]:
+            return ( event["Start X"], event["Start Y"] )
+        else:
+            return ( event["End X"], event["End Y"] )
     else:
         return ( event["Start X"], event["Start Y"] )
 

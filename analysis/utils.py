@@ -216,6 +216,18 @@ def is_in_left_box(point):
 
     return box_x_1 <= x <= box_x_2 and box_y_1 <= y <= box_y_2
 
+def is_in_attacking_box(point, is_attacking_right=True):
+    if is_attacking_right:
+        return is_in_right_box(point)
+    else:
+        return is_in_left_box(point)
+
+def is_in_defensive_box(point, is_attacking_right=True):
+    if is_attacking_right:
+        return is_in_left_box(point)
+    else:
+        return is_in_right_box(point)
+
 def is_top_lane(point):
     y = point[1]
     if y <= 34 and y > 20.4:
@@ -245,3 +257,23 @@ def is_bottom_lane(point):
     if y <= -20.4 and y >= -34:
         return True
     return False
+
+def get_lane(point):
+    if is_top_lane(point):
+        return "Top"
+    if is_top_channel(point):
+        return "Top Channel"
+    if is_middle_lane(point):
+        return "Middle"
+    if is_bottom_channel(point):
+        return "Bottom Channel"
+    if is_bottom_lane(point):
+        return "Bottom"
+
+def get_third(point, is_attacking_right):
+    if is_defensive_third(point, is_attacking_right):
+        return "Defensive"
+    elif is_middle_third(point, is_attacking_right):
+        return "Middle"
+    elif is_final_third(point, is_attacking_right):
+        return "Final"

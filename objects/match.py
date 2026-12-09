@@ -765,3 +765,40 @@ class Match:
         for formation in team["formations"]:
             if minute >= formation["startMinuteExpanded"] and minute <= formation["endMinuteExpanded"]:
                 return formationMapping[str(formation["formationId"])]
+
+    def get_player_position(self, player):
+        raw_data = self.raw_events
+        team = self.get_team(player)
+
+        home_away = "home"
+        if str(raw_data["matchCentreData"]["home"]["teamId"]) != str(team):
+            home_away = "away"
+
+        for raw_player in raw_data["matchCentreData"][home_away]["players"]:
+            if str(player.name) == str(raw_player["playerId"]):
+                if "position" in raw_player:
+                    if raw_player["position"] == "FW":
+                        return "Forward"
+                    elif raw_player["position"] == "GK":
+                        return "Goalkeeper"
+                    elif raw_player["position"] == "DC":
+                        return "Centerback"
+                    elif raw_player["position"] == "AMC":
+                        return "Attacking Central Midfielder"
+                    elif raw_player["position"] == "MC":
+                        return "Central Midfielder"
+                    elif raw_player["position"] == "DML":
+                        return "Defensive Left Midfielder"
+                    elif raw_player["position"] == "DMR":
+                        return "Defensive Right Midfielder"
+                    elif raw_player["position"] == "DR":
+                        return "Right Fullback"
+                    elif raw_player["position"] == "LR":
+                        return "Leff Fullback"
+                    elif raw_player["position"] == "Sub":
+                        return ""
+                    else:
+                        return raw_player["position"]
+                else:
+                    ""
+

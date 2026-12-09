@@ -220,7 +220,7 @@ def save_match_clip(hometeam,awayteam, fpath, fname='clip_test', figax=None, fra
     plt.clf()
     plt.close(fig)    
 
-def plot_events( events, figax=None, field_dimen = (106.0,68), indicators = ['Marker','Arrow'], color='r', marker_style = 'o', alpha = 0.5, annotate=False):
+def plot_events( events, figax=None, field_dimen = (106.0,68), indicators = ['Marker','Arrow'], color='r', color2='b', marker_style = 'o', alpha = 0.5, annotate=False):
     """ plot_events( events )
     
     Plots Metrica event positions on a football pitch. event data can be a single or several rows of a data frame. All distances should be in meters.
@@ -256,7 +256,7 @@ def plot_events( events, figax=None, field_dimen = (106.0,68), indicators = ['Ma
             ax.text( row['Start X'], row['Start Y'], textstring, fontsize=10, color=color)
     return fig,ax
 
-def plot_event( frame, figax=None, field_dimen = (106.0,68), indicators = 'Marker', color='r', marker_style = 'o', alpha = 0.5, annotate=False):
+def plot_event( frame, figax=None, field_dimen = (106.0,68), indicators = 'Marker', color='r', color2='b', marker_style = 'o', alpha = 0.5, annotate=False):
     """ plot_events( events )
     
     Plots Metrica event positions on a football pitch. event data can be a single or several rows of a data frame. All distances should be in meters.
@@ -287,7 +287,10 @@ def plot_event( frame, figax=None, field_dimen = (106.0,68), indicators = 'Marke
     if 'Arrow' in indicators:
         ax.annotate("", xy=frame[['End X','End Y']], xytext=frame[['Start X','Start Y']], alpha=alpha, arrowprops=dict(alpha=alpha,width=0.5,headlength=4.0,headwidth=4.0,color=color),annotation_clip=False)
     if 'X' in indicators:
-        ax.plot(  frame['End X'], frame['End Y'], color, marker='x', alpha=alpha )
+        ax.plot(  frame['End X'], frame['End Y'], color2, marker='x', alpha=alpha )
+    if '0' in indicators:
+        ax.plot(frame['End X'], frame['End Y'], marker='o', markerfacecolor='none',
+        markeredgecolor=color2, linestyle='none', alpha=alpha)
     if annotate:
         textstring = frame['Type'] + ': ' + frame['From']
         ax.text( frame['Start X'], frame['Start Y'], textstring, fontsize=10, color=color)
@@ -323,6 +326,9 @@ def plot_moment( frame=None, hometeam=None, awayteam=None, figax=None, team_colo
 
         if( frame["Type"] == "BALL LOST" and frame["Subtype"] == "INTERCEPTION" ):
             indicator = [ "Arrow", "X" ]
+
+        if( frame["Type"] == "BALL LOST" and str(frame["Subtype"]) == "nan" ):
+            indicator = [ "X" ]
 
         #print( frame, (fig,ax), field_dimen, "#000000", indicator, False )
         fig,ax = plot_event( frame, figax=(fig,ax), field_dimen = field_dimen, color="#000000", indicators=indicator, annotate=False )
