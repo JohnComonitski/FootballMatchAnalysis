@@ -321,12 +321,13 @@ def sequence_stats(match, sequence):
         stats["Actions to Reach Box"] = 0
 
     # Where does the sequence end
-    if is_defensive_third(last_controlled_point, is_attacking_right):
-        stats["Ending Third"] = "Defensive"
-    elif is_middle_third(last_controlled_point, is_attacking_right):
-        stats["Ending Third"] = "Middle"
-    elif is_final_third(last_controlled_point, is_attacking_right):
-        stats["Ending Third"] = "Final"
+    if last_controlled_point is not None:
+        if is_defensive_third(last_controlled_point, is_attacking_right):
+            stats["Ending Third"] = "Defensive"
+        elif is_middle_third(last_controlled_point, is_attacking_right):
+            stats["Ending Third"] = "Middle"
+        elif is_final_third(last_controlled_point, is_attacking_right):
+            stats["Ending Third"] = "Final"
 
     # Was there a goal
     final_event = events.iloc[-1]
