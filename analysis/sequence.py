@@ -141,9 +141,9 @@ def sequence_from_event(match, event):
             
 def sequence_stats(match, sequence):
     stats = {
-        "Starting Third": None,
+        "Starting Third": "",
         "Starts In Box": False,
-        "Ending Third": None,
+        "Ending Third": "",
         "Reaches Middle Third": False,
         "Time to Reach Middle Third" : 0,
         "Actions to Reach Middle Third" : 0,
